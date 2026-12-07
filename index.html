@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pregnancy Due Date Calculator — गर्भावस्था Due Date Calculator</title>
+<meta name="description" content="Free Pregnancy Due Date Calculator — enter your Last Period date (LMP) and get your due date, current week, trimester and baby milestones. By Mahesh Kumar.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #fdf2f5; color: #333; line-height: 1.6; padding: 0 0 40px; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 24px 8px 8px; }
+  header .emoji { font-size: 44px; }
+  h1 { font-size: 24px; color: #c2185b; margin: 6px 0 2px; }
+  header p { color: #777; font-size: 14px; }
+  .by { font-size: 13px; color: #999; margin-top: 4px; }
+  .card { background: #fff; border-radius: 14px; padding: 18px; margin: 14px 0; box-shadow: 0 2px 10px rgba(194,24,91,.08); }
+  label { display: block; font-weight: 700; font-size: 15px; margin-bottom: 6px; color: #444; }
+  label .hi { font-weight: 400; color: #888; font-size: 13px; }
+  input[type="date"] { width: 100%; font-size: 18px; padding: 12px; border: 2px solid #f8bbd0; border-radius: 10px; background: #fff; color: #333; }
+  input[type="date"]:focus { outline: none; border-color: #c2185b; }
+  .btn { display: block; width: 100%; margin-top: 14px; padding: 13px; font-size: 18px; font-weight: 700; color: #fff; background: #c2185b; border: none; border-radius: 10px; cursor: pointer; }
+  .btn:active { background: #a01548; }
+  .btn.secondary { background: #fff; color: #c2185b; border: 2px solid #f8bbd0; font-size: 15px; padding: 9px; margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font-size: 13px; padding: 6px 12px; border-radius: 20px; background: #fce4ec; color: #c2185b; border: none; cursor: pointer; }
+  .error { display: none; margin-top: 12px; padding: 10px 12px; background: #ffebee; color: #b71c1c; border-radius: 8px; font-size: 14px; }
+  .hidden { display: none !important; }
+  .due-big { text-align: center; padding: 6px 0 2px; }
+  .due-big .lbl { font-size: 14px; color: #888; }
+  .due-big .date { font-size: 32px; font-weight: 800; color: #c2185b; line-height: 1.2; }
+  .due-big .date-hi { font-size: 15px; color: #666; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .stat { background: #fdf2f5; border-radius: 10px; padding: 12px; text-align: center; }
+  .stat .v { font-size: 21px; font-weight: 800; color: #c2185b; }
+  .stat .k { font-size: 12px; color: #888; }
+  .trim-badge { display: inline-block; margin-top: 10px; padding: 5px 14px; border-radius: 20px; background: #c2185b; color: #fff; font-size: 14px; font-weight: 700; }
+  .bar-wrap { margin-top: 16px; }
+  .bar-wrap .bar-lbl { font-size: 13px; color: #777; display: flex; justify-content: space-between; }
+  .bar { height: 12px; background: #f8bbd0; border-radius: 6px; margin-top: 5px; overflow: hidden; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, #f06292, #c2185b); border-radius: 6px; width: 0%; transition: width .5s; }
+  .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f5f5f5; font-size: 15px; }
+  .row:last-child { border-bottom: none; }
+  .row .k { color: #666; }
+  .row .v { font-weight: 700; text-align: right; }
+  h2 { font-size: 18px; color: #c2185b; margin-bottom: 8px; }
+  .milestone { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+  .milestone:last-child { border-bottom: none; }
+  .milestone .dot { flex: 0 0 34px; height: 34px; border-radius: 50%; background: #fce4ec; color: #c2185b; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  .milestone.done .dot { background: #c2185b; color: #fff; }
+  .milestone.now .dot { background: #2e7d32; color: #fff; }
+  .milestone .t { font-weight: 700; font-size: 15px; }
+  .milestone .d { font-size: 13px; color: #888; }
+  .milestone .note { font-size: 13px; color: #666; }
+  .tag { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; }
+  .tag.done { background: #e8f5e9; color: #2e7d32; }
+  .tag.now { background: #e8f5e9; color: #2e7d32; }
+  .disclaimer { background: #fff8e1; border: 1px solid #ffe082; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #6d4c00; margin: 14px 0; }
+  .disclaimer b { color: #bf360c; }
+  .info p { font-size: 14px; color: #555; margin-bottom: 8px; }
+  .ad-slot { background: #fff; border-radius: 14px; padding: 10px; margin: 14px 0; text-align: center; box-shadow: 0 2px 10px rgba(194,24,91,.08); }
+  .ad-label { font-size: 11px; color: #bbb; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  footer { text-align: center; color: #aaa; font-size: 13px; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="emoji">🤰</div>
+    <h1>Pregnancy Due Date Calculator</h1>
+    <p>गर्भावस्था Due Date Calculator — Free, No Signup</p>
+    <div class="by">By Mahesh Kumar</div>
+  </header>
+
+  <div class="card">
+    <label for="lmp">Last Period Date (LMP) <span class="hi">— आखिरी पीरियड की तारीख</span></label>
+    <input type="date" id="lmp" max="">
+    <button class="btn" id="calcBtn" type="button">Calculate Due Date →</button>
+    <button class="btn secondary" id="todayBtn" type="button">Aaj ki date bharo (demo ke liye)</button>
+    <div class="chips">
+      <button class="chip" type="button" data-lmp="2026-01-01">Example: 1 Jan 2026</button>
+      <button class="chip" type="button" data-lmp="2025-06-15">Example: 15 Jun 2025</button>
+      <button class="chip" type="button" data-lmp="2026-09-01">Example: 1 Sep 2026</button>
+    </div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <div class="card hidden" id="results">
+    <div class="due-big">
+      <div class="lbl">Your Due Date · डिलीवरी की अनुमानित तारीख</div>
+      <div class="date" id="dueDate">—</div>
+      <div class="date-hi" id="dueDateHi">—</div>
+      <span class="trim-badge" id="trimBadge">—</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="weekNow">—</div><div class="k">Pregnancy Week<br>गर्भावस्था का हफ्ता</div></div>
+      <div class="stat"><div class="v" id="daysLeft">—</div><div class="k">Days Left<br>दिन बाकी</div></div>
+    </div>
+    <div class="bar-wrap">
+      <div class="bar-lbl"><span>Progress · प्रगति</span><span id="pctLbl">0%</span></div>
+      <div class="bar"><div id="barFill"></div></div>
+    </div>
+    <div style="margin-top:14px;">
+      <div class="row"><span class="k">Conception (approx) · गर्भधारण (अनुमान)</span><span class="v" id="concepDate">—</span></div>
+      <div class="row"><span class="k">1st Trimester ends · पहली तिमाही खत्म</span><span class="v" id="tri1End">—</span></div>
+      <div class="row"><span class="k">2nd Trimester ends · दूसरी तिमाही खत्म</span><span class="v" id="tri2End">—</span></div>
+      <div class="row"><span class="k">40 weeks complete · 40 हफ्ते पूरे</span><span class="v" id="week40">—</span></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="timelineCard">
+    <h2>🗓️ Baby Milestones Timeline</h2>
+    <p style="font-size:13px;color:#888;margin-bottom:6px;">Aapki LMP se hisaab — har milestone ki date</p>
+    <div id="timeline"></div>
+  </div>
+
+  <div class="ad-slot" aria-label="Advertisement">
+    <p class="ad-label">Advertisement · विज्ञापन</p>
+    <!-- Adsterra Native Banner 32501604 -->
+    <script type="text/javascript">
+      atOptions = {
+        'key' : '32501604',
+        'format' : 'iframe',
+        'height' : 250,
+        'width' : 300,
+        'params' : {}
+      };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/32501604/invoke.js"></script>
+  </div>
+
+  <div class="card info">
+    <h2>How it works? · Kaise kaam karta hai?</h2>
+    <p><b>Naegele's Rule:</b> Due Date = Last Period Date (LMP) + 280 days (40 weeks). Doctors bhi yahi formula use karte hain. Conception aam taur par LMP ke ~14 din baad hota hai, isliye pregnancy ko LMP se gina jata hai — ovulation se nahi.</p>
+    <p><b>Trimester:</b> 1st — Week 1–13, 2nd — Week 14–27, 3rd — Week 28–40.</p>
+    <p>Note: Sirf ~5% babies apni due date par paida hote hain — zyada tar due date se 2 hafte aage-peeche hote hain. Ye normal hai.</p>
+  </div>
+
+  <div class="disclaimer">
+    ⚠️ <b>Medical Disclaimer:</b> Ye calculator sirf ek <b>estimate (अनुमान)</b> deta hai. Ye doctor ki salah, ultrasound ya medical advice ki jagah nahi hai. Apni pregnancy ki sahi jaankari aur dekhbhal ke liye apne doctor se salah lein. Koi bhi decision lene se pehle doctor se poochhna zaroori hai.
+  </div>
+
+  <footer>By Mahesh Kumar · Free Tool · No Signup</footer>
+</div>
+
+<script>
+(function () {
+  var MILESTONES = [
+    { w: 4,  t: "Missed period — pregnancy test positive", n: "पीरियड मिस, टेस्ट पॉज़िटिव आता है" },
+    { w: 6,  t: "Baby's heartbeat begins", n: "बच्चे की धड़कन शुरू होती है" },
+    { w: 8,  t: "All major organs start forming", n: "सभी मुख्य अंग बनने शुरू होते हैं" },
+    { w: 12, t: "End of 1st trimester", n: "पहली तिमाही खत्म — miscarriage ka risk kam hota hai" },
+    { w: 16, t: "Baby's sex may be visible on scan", n: "स्कैन में बच्चे के बारे में aur jaankari milti hai" },
+    { w: 20, t: "Halfway! Anatomy scan, first movements", n: "आधा रास्ता! एनाटॉमी स्कैन, पहली हलचल महसूस हो सकती है" },
+    { w: 24, t: "Baby could survive outside with care", n: "Dekhbhal se bahar jeene layak (viability)" },
+    { w: 28, t: "3rd trimester begins", n: "तीसरी तिमाही शुरू" },
+    { w: 32, t: "Baby practices breathing, bones harden", n: "सांस लेने की प्रैक्टिस, हड्डियाँ मजबूत होती हैं" },
+    { w: 36, t: "Baby drops lower, early term begins", n: "बच्चा नीचे आता है, early term शुरू" },
+    { w: 40, t: "Due date!", n: "डिलीवरी की अनुमानित तारीख!" }
+  ];
+
+  function parseDate(str) {
+    var p = str.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2]);
+  }
+  function addDays(d, n) {
+    var r = new Date(d.getTime());
+    r.setDate(r.getDate() + n);
+    return r;
+  }
+  function dayDiff(a, b) { // b - a in whole days
+    return Math.round((stripTime(b) - stripTime(a)) / 86400000);
+  }
+  function stripTime(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  function fmt(d) {
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  }
+  function fmtShort(d) {
+    return d.getDate() + " " + MONTHS[d.getMonth()].slice(0,3) + " " + d.getFullYear();
+  }
+  function today() { var n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+
+  function trimesterOf(week) {
+    if (week < 1) return null;
+    if (week <= 13) return { n: 1, label: "1st Trimester · पहली तिमाही" };
+    if (week <= 27) return { n: 2, label: "2nd Trimester · दूसरी तिमाही" };
+    return { n: 3, label: "3rd Trimester · तीसरी तिमाही" };
+  }
+
+  function calculate(lmpStr, now) {
+    var lmp = parseDate(lmpStr);
+    now = now || today();
+    var days = dayDiff(lmp, now);           // days since LMP
+    var week = Math.floor(days / 7) + 1;    // current week number (week 1 = days 0-6)
+    var dayInWeek = days % 7;
+    var due = addDays(lmp, 280);
+    var left = dayDiff(now, due);
+    return {
+      lmp: lmp, due: due, days: days, week: week, dayInWeek: dayInWeek,
+      daysLeft: left, trimester: trimesterOf(week),
+      conception: addDays(lmp, 14),
+      tri1End: addDays(lmp, 13 * 7 + 6),
+      tri2End: addDays(lmp, 27 * 7 + 6),
+      week40: due
+    };
+  }
+
+  function showError(msg) {
+    var e = document.getElementById("error");
+    e.textContent = msg;
+    e.style.display = "block";
+    document.getElementById("results").classList.add("hidden");
+    document.getElementById("timelineCard").classList.add("hidden");
+  }
+
+  function render(lmpStr) {
+    var now = today();
+    var lmp = parseDate(lmpStr);
+    if (isNaN(lmp.getTime())) { showError("Please enter a valid LMP date. / Sahi date chunein."); return; }
+    if (lmp.getTime() > now.getTime()) { showError("LMP date aaj se aage nahi ho sakti. / LMP date cannot be in the future."); return; }
+    var r = calculate(lmpStr, now);
+    if (r.days > 294) { showError("Ye date 42 hafte se zyada purani hai — please apni LMP date dobara check karein ya doctor se salah lein."); return; }
+    document.getElementById("error").style.display = "none";
+
+    document.getElementById("dueDate").textContent = fmt(r.due);
+    document.getElementById("dueDateHi").textContent = "अनुमानित डिलीवरी तारीख";
+    var tri = r.trimester;
+    document.getElementById("trimBadge").textContent = tri ? tri.label : "—";
+    document.getElementById("weekNow").textContent = "Week " + r.week + " + " + r.dayInWeek + "d";
+    document.getElementById("daysLeft").textContent = r.daysLeft >= 0 ? r.daysLeft + " days" : "Due date passed";
+    var pct = Math.max(0, Math.min(100, Math.round(r.days / 280 * 100)));
+    document.getElementById("barFill").style.width = pct + "%";
+    document.getElementById("pctLbl").textContent = pct + "% complete";
+    document.getElementById("concepDate").textContent = fmtShort(r.conception);
+    document.getElementById("tri1End").textContent = fmtShort(r.tri1End);
+    document.getElementById("tri2End").textContent = fmtShort(r.tri2End);
+    document.getElementById("week40").textContent = fmtShort(r.week40);
+
+    // Timeline
+    var html = "";
+    MILESTONES.forEach(function (m) {
+      var d = addDays(lmp, m.w * 7);
+      var cls = "", tag = "";
+      if (r.week > m.w) { cls = "done"; tag = '<span class="tag done">✓ Done</span>'; }
+      else if (r.week === m.w) { cls = "now"; tag = '<span class="tag now">● Now</span>'; }
+      html += '<div class="milestone ' + cls + '"><div class="dot">W' + m.w + '</div><div><div class="t">' + m.t + tag + '</div><div class="d">' + fmtShort(d) + '</div><div class="note">' + m.n + '</div></div></div>';
+    });
+    document.getElementById("timeline").innerHTML = html;
+    document.getElementById("results").classList.remove("hidden");
+    document.getElementById("timelineCard").classList.remove("hidden");
+    document.getElementById("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // Wire up
+  var lmpInput = document.getElementById("lmp");
+  var now = today();
+  lmpInput.max = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  document.getElementById("calcBtn").addEventListener("click", function () {
+    if (!lmpInput.value) { showError("Please apni Last Period Date chunein. / Please select your Last Period Date."); return; }
+    render(lmpInput.value);
+  });
+  document.getElementById("todayBtn").addEventListener("click", function () {
+    var t = today();
+    lmpInput.value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+    render(lmpInput.value);
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".chip"), function (c) {
+    c.addEventListener("click", function () {
+      lmpInput.value = c.getAttribute("data-lmp");
+      render(c.getAttribute("data-lmp"));
+    });
+  });
+
+  // Expose pure logic for testing
+  window.__pregCalc = { calculate: calculate, parseDate: parseDate, fmt: fmt, trimesterOf: trimesterOf };
+})();
+</script>
+</body>
+</html>
